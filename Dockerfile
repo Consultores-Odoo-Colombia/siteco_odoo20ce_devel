@@ -89,8 +89,8 @@ RUN apt-get update \
 # Usuario sin privilegios con UID/GID fijos (necesario para permisos de volumenes)
 RUN groupadd --gid 10001 odoo \
     && useradd --uid 10001 --gid odoo --home-dir /var/lib/odoo --shell /usr/sbin/nologin odoo \
-    && mkdir -p /var/lib/odoo /mnt/extra-addons \
-    && chown odoo:odoo /var/lib/odoo /mnt/extra-addons
+    && mkdir -p /var/lib/odoo /mnt/extra-addons /mnt/distribuidor-addons \
+    && chown odoo:odoo /var/lib/odoo /mnt/extra-addons /mnt/distribuidor-addons
 
 COPY --from=builder /opt/venv /opt/venv
 
@@ -103,9 +103,11 @@ COPY docker/entrypoint.sh /usr/local/bin/entrypoint.sh
 COPY setup/odoo /usr/local/bin/odoo
 RUN chmod 0755 /usr/local/bin/entrypoint.sh /usr/local/bin/odoo
 
-# Valores por defecto; se sobreescriben en tiempo de ejecucion
+# Valores por defecto; se sobreescriben en tiempo de ejecucion.
+# /mnt/distribuidor-addons: modulos propios del distribuidor (volumen que monta
+# siteco-soluciones); va de ultimo para que un modulo de Siteco con el mismo nombre gane.
 ENV ODOO_DATA_DIR=/var/lib/odoo \
-    ODOO_ADDONS_PATH=/mnt/extra-addons \
+    ODOO_ADDONS_PATH=/mnt/extra-addons,/mnt/distribuidor-addons \
     ODOO_HTTP_INTERFACE=0.0.0.0
 
 VOLUME ["/var/lib/odoo", "/mnt/extra-addons"]
